@@ -100,7 +100,17 @@ def build_record_from_json(path, folder_override=None):
     lang = data.get("lang")
     if section == PRESS_SECTION and lang not in ("EN", "BH", "BI"):
         raise IntakeError("Press Releases require lang EN, BH, or BI (bilingual).")
-    if section != PRESS_SECTION:
+    if section == "Quarterly Reports":
+        # Library pages filter this section by page language, so lang is required.
+        # COMMs' form leaves it null; infer from the "- Bahasa" / "- English" title suffix.
+        if lang not in ("EN", "BH"):
+            t = title.lower()
+            lang = "BH" if t.endswith("bahasa") else "EN" if t.endswith("english") else None
+        if lang is None:
+            raise IntakeError(
+                "Quarterly Reports need lang EN or BH (or a title ending in "
+                "'- Bahasa' / '- English').")
+    elif section != PRESS_SECTION:
         lang = None  # everything else is bilingual / not language-specific
 
     folder = resolve_folder(section, lang, folder_override)
