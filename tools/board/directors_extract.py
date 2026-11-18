@@ -125,6 +125,29 @@ _IMG_RE = re.compile(r'<img\b[^>]*\bsrc="(/documents/[^"]+)"[^>]*>')
 _RICHTEXT_RE = re.compile(
     r'data-lfr-editable-type="rich-text"[^>]*>(.*?)</div>', re.S)
 
+# A modal profile field label (left column of each 2-column modal row), e.g.
+# "Period in Office" / "Periode Jabatan".
+_LABEL_RE = re.compile(
+    r'vale-fragmento-titulo-acessivel[^>]*>(.*?)</p>', re.S)
+
+# The Directors modal uses a uniform 9-field schema (verified across every kept
+# person). Stable keys pair the EN and ID label/value across the two pages.
+PROFILE_FIELD_KEYS = [
+    "period_in_office", "age", "nationality", "domicile",
+    "legal_basis_appointment", "education_history", "concurrent_position",
+    "work_experience", "affiliate_relationship",
+]
+PROFILE_LABELS_EN = [
+    "Period in Office", "Age", "Nationality", "Domicile",
+    "Legal Basis Appointment", "Education History", "Concurrent Position",
+    "Work Experience", "Affiliate Relationship",
+]
+PROFILE_LABELS_ID = [
+    "Periode Jabatan", "Usia", "Kewarganegaraan", "Domisili",
+    "Dasar Hukum Pengangkatan", "Riwayat Pendidikan", "Rangkap Jabatan",
+    "Pengalaman Kerja", "Hubungan Afiliasi",
+]
+
 
 def _strip_tags(s):
     return re.sub(r"<[^>]+>", "", s)
@@ -169,9 +192,26 @@ def parse_unit(html, ns, start, end):
             seen.add(p)
             photos.append(p)
 
-    # Full profile: the ordered non-empty rich-text blocks inside the modal.
-    profile = [_clean(m.group(1)) for m in _RICHTEXT_RE.finditer(modal)]
-    profile = [p for p in profile if p]
+    # Full profile: each modal row is (label | value). Walk the labels in order,
+    # pairing each with the next rich-text value that follows it, and key by the
+    # uniform 9-field schema. We keep both the raw-HTML value (for fidelity) and a
+    # cleaned text value (for display).
+    labels = list(_LABEL_RE.finditer(modal))
+    profile = {}
+    for i, lm in enumerate(labels):
+        key = (PROFILE_FIELD_KEYS[i] if i < len(PROFILE_FIELD_KEYS)
+               else "field_%d" % i)
+        vm = _RICHTEXT_RE.search(modal, lm.end())
+        raw = vm.group(1).strip() if vm else ""
+        profile[key] = {
+            "label": _clean(lm.group(1)),
+            "value_html": raw,
+            "value_text": _clean(raw),
+        }
+
+    # Any "Update: <date>" note that trails the fields (present for some people).
+    upd = re.search(r"Update:\s*([^<]+)", modal)
+    update_note = _clean(upd.group(0)) if upd else ""
 
     return {
         "ns": ns,
@@ -179,7 +219,8 @@ def parse_unit(html, ns, start, end):
         "role": role,
         "photos": photos,
         "short_bio": short_bio,
-        "profile_fields": profile,
+        "profile": profile,
+        "update_note": update_note,
         "is_cruft": ns in CRUFT_NAMESPACES,
         "span": (start, end),
     }
