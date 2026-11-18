@@ -25,6 +25,7 @@ that rebuilding from the UNEDITED seed reproduces the current clean page exactly
 import re
 import sys
 import os
+import uuid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -42,7 +43,21 @@ class BuildError(Exception):
 
 def _block_editables(html, start, end):
     """The editables inside [start, end), in document order, each as
-    (type, hint, span) where span is the (s, e) of the value to replace."""
+    (type, hint, span) where span is the (s, e) of the value to replace.
+
+    When [start,end) spans the whole string (a standalone template fragment
+    with no page `main-content` wrapper), scan a wrapped copy and offset back."""
+    if start == 0 and end == len(html) and 'id="main-content"' not in html:
+        shell_open = '<div id="main-content">'
+        wrapped = shell_open + html + "</div>"
+        off = len(shell_open)
+        out = []
+        for x in pc.scan_editables(wrapped):
+            span = x.get("inner") or x.get("src")
+            if span:
+                sp = (span[0] - off, span[1] - off)
+                out.append((x["type"], x["hint"], sp, x))
+        return out
     out = []
     for x in pc.scan_editables(html):
         span = x.get("inner") or x.get("src")
@@ -165,6 +180,77 @@ def render_existing(html, ns, person, span):
     return _apply(html[start:end], edits)
 
 
+# ---- add a new person from a template block ---------------------------------
+
+# A clean template person: single photo path (one responsive pair), no update
+# note, card role == modal role. Its layout-structure UUIDs (which carry the
+# per-UUID CSS rules that style the block) are REUSED so a new block inherits
+# identical styling; only the modal namespace and the fragment ids (inert
+# wrappers, must stay unique HTML ids) are regenerated.
+TEMPLATE_NS = "xkir"
+
+_NS_ALPHA = "abcdefghijklmnopqrstuvwxyz"
+
+
+def _fresh_ns(used):
+    """A 4-letter modal namespace not already on the page."""
+    import random
+    while True:
+        ns = "".join(random.choice(_NS_ALPHA) for _ in range(4))
+        if ns not in used:
+            return ns
+
+
+def _template_block(html):
+    """The verbatim template person block (relative string)."""
+    units = {ns: (s, e) for ns, s, e in dx.find_units(html)}
+    s, e = units[TEMPLATE_NS]
+    return html[s:e]
+
+
+def _renamespace_block(block, new_ns):
+    """Give a template block a fresh modal namespace and fresh fragment ids, so
+    it introduces no duplicate HTML ids. Layout-structure-item UUIDs are left
+    as-is (shared styling is intentional)."""
+    block = block.replace("modal-%s" % TEMPLATE_NS, "modal-%s" % new_ns)
+    # fresh fragment ids
+    for frag in set(re.findall(r'id="fragment-([0-9a-f-]{36})"', block)):
+        block = block.replace("fragment-%s" % frag, "fragment-%s" % uuid.uuid4())
+    return block
+
+
+def render_new(html, person, used_ns):
+    """Render a brand-new director block from the template, with `person`'s
+    values. `used_ns` is the set of namespaces already placed (to keep the new
+    one unique). Returns (block, ns)."""
+    ns = person.get("ns") or _fresh_ns(used_ns)
+    block = _renamespace_block(_template_block(html), ns)
+
+    # Re-locate editable spans within the fresh block (offsets differ) by
+    # scanning the block as a standalone fragment.
+    fields = _map_block_fields(block, 0, len(block))
+    edits = []
+
+    def put(sp, text):
+        cur = block[sp[0]:sp[1]]
+        lead = cur[:len(cur) - len(cur.lstrip())]
+        trail = cur[len(cur.rstrip()):]
+        edits.append((sp[0], sp[1], lead + text.strip() + trail))
+
+    for sp in fields["role_spans"]:
+        put(sp, person["role"])
+    for sp in fields["name_spans"]:
+        put(sp, person["name"])
+    put(fields["short_bio"], person["bio_short"])
+    for key, slot in fields["profile"].items():
+        put(slot["value"], person["profile"].get(key, ""))
+    # photo: set every image-square src to the new photo.
+    for sp in fields["photos"]:
+        edits.append((sp[0], sp[1], person["photo"]))
+
+    return _apply(block, edits), ns
+
+
 # ---- whole-page regeneration -------------------------------------------------
 
 def _lang_person(seed_person, lang):
@@ -195,15 +281,25 @@ def regenerate(html, seed, lang):
     all_units = dx.find_units(html)
     sep = html[all_units[0][2]:all_units[1][1]]
 
+    # namespaces already in use on the page, plus the shared modal-scaffold ones
+    # (dial/cont/edit) and any new ones we mint, so added people stay unique.
+    used_ns = set(units) | {"dial", "cont", "edit"}
+
     blocks = []
     for sp in seed["people"]:
+        person = _lang_person(sp, lang)
         ns = sp.get("ns", "")
         if ns and ns in units:
-            person = _lang_person(sp, lang)
             blocks.append(render_existing(html, ns, person, units[ns]))
         else:
-            raise BuildError("person %r has no existing block; add-path is in "
-                             "build-board.py" % sp.get("id"))
+            # new person: template a fresh block. For the EN/ID pair to share one
+            # namespace, the caller (build-board.py) assigns it once; here we mint
+            # when absent and record it so both languages can reuse via the seed.
+            block, new_ns = render_new(html, person, used_ns)
+            used_ns.add(new_ns)
+            if not sp.get("ns"):
+                sp["ns"] = new_ns   # persist so the ID page reuses the same ns
+            blocks.append(block)
     body = sep.join(blocks)
     return html[:sec_start] + body + html[sec_end:]
 

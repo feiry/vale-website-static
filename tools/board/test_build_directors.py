@@ -91,6 +91,36 @@ def main():
     print("[%s] remove: order=%s" % ("PASS" if remove_ok else "FAIL", order))
     failures += not remove_ok
 
+    # 5. add: a new director (no ns) gets a fresh unique namespace, a full card +
+    #    modal with all 9 profile values, and no duplicate fragment ids.
+    s = copy.deepcopy(seed)
+    newp = {
+        "id": "zzz-new", "name": "Added Director",
+        "photo": "/documents/44618/9150154/ADDED.png",
+        "role_en": "Director", "role_id": "Direktur",
+        "bio_short_en": "A card bio.", "bio_short_id": "Bio kartu.",
+        "profile": {k: {"value_en": "EN-%s" % k, "value_id": "ID-%s" % k}
+                    for k in dx.PROFILE_FIELD_KEYS},
+    }
+    s["people"].append(newp)
+    r = bd.regenerate(html, s, "en")
+    new_ns = s["people"][-1]["ns"]
+    blocks = output_blocks(r)
+    frags = re.findall(r'id="fragment-([0-9a-f-]{36})"', r)
+    # locate the new block and check all 9 profile values present in it.
+    nb = None
+    for ns, a, b in blocks:
+        if ns == new_ns:
+            nb = r[a:b]
+    vals_ok = nb is not None and all("EN-%s" % k in nb for k in dx.PROFILE_FIELD_KEYS)
+    add_ok = (len(blocks) == 9 and "Added Director" in r
+              and 'id="link-to-modal-%s"' % new_ns in r
+              and len(frags) == len(set(frags)) and vals_ok)
+    print("[%s] add: blocks=%d new_ns=%s all9=%s uniq_frag=%s"
+          % ("PASS" if add_ok else "FAIL", len(blocks), new_ns, vals_ok,
+             len(frags) == len(set(frags))))
+    failures += not add_ok
+
     print()
     if failures:
         print("RESULT: %d check(s) FAILED" % failures)

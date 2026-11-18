@@ -13,6 +13,7 @@ Checks:
 import copy
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -67,6 +68,42 @@ def main():
     ok3 = "Deputy Commissioner" in r and "F. S. Multhazar Jr." in r
     print("[%s] role/name edit applies" % ("PASS" if ok3 else "FAIL"))
     failures += not ok3
+
+    # add / remove / reorder (structural path).
+    s = copy.deepcopy(seed)
+    s["people"].append({
+        "id": "new-comm", "name": "New Commissioner",
+        "photo": "/documents/44618/1029929/NEW.png",
+        "role_en": "Commissioner", "role_id": "Komisaris",
+        "bio_en": "A new commissioner bio.", "bio_id": "Bio baru."})
+    r = bc.regenerate(html, s, "en")
+    add_ok = len(cx.person_rows(r)) == 16 and "New Commissioner" in r
+    print("[%s] add: rows=%d" % ("PASS" if add_ok else "FAIL", len(cx.person_rows(r))))
+    failures += not add_ok
+
+    s = copy.deepcopy(seed)
+    s["people"] = [p for p in s["people"] if p["id"] != "yusuke-niwa"]
+    r = bc.regenerate(html, s, "en")
+    rm_ok = len(cx.person_rows(r)) == 14 and "Yusuke" not in r
+    print("[%s] remove: rows=%d" % ("PASS" if rm_ok else "FAIL", len(cx.person_rows(r))))
+    failures += not rm_ok
+
+    s = copy.deepcopy(seed)
+    s["people"] = [s["people"][-1]] + s["people"][:-1]
+    r = bc.regenerate(html, s, "en")
+    first = cx._clean(re.search(r"<h2>(.*?)</h2>", r, re.S).group(1))
+    # no cross-card template leak: the template person's name appears only in
+    # their own card.
+    leak = False
+    for rec in cx.extract(r):
+        blk = r[rec["span"][0]:rec["span"][1]]
+        if bc._TEMPLATE_PERSON in blk and rec["name"] != bc._TEMPLATE_PERSON:
+            leak = True
+    reorder_ok = (first == "Marita Alisjahbana"
+                  and len(cx.person_rows(r)) == 15 and not leak)
+    print("[%s] reorder: first=%s rows=%d leak=%s"
+          % ("PASS" if reorder_ok else "FAIL", first, len(cx.person_rows(r)), leak))
+    failures += not reorder_ok
 
     print()
     if failures:

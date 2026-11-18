@@ -68,7 +68,23 @@ BOARDS = {
 }
 
 
-def build_pages(cfg, seed, dry_run):
+def _assign_directors_namespaces(seed, pages):
+    """Give every new director (no `ns`) a fresh 4-letter namespace BEFORE
+    rendering, so the EN and ID pages place the person with the SAME namespace.
+    Mutates the seed people in place."""
+    en_html = open(os.path.join(HERE, pages["en"]), encoding="utf-8").read()
+    used = {ns for ns, s, e in dx.find_units(en_html)} | {"dial", "cont", "edit"}
+    used |= {p["ns"] for p in seed["people"] if p.get("ns")}
+    for p in seed["people"]:
+        if not p.get("ns"):
+            p["ns"] = bd._fresh_ns(used)
+            used.add(p["ns"])
+
+
+def build_pages(cfg, seed, dry_run, board):
+    if board == "directors":
+        _assign_directors_namespaces(seed, cfg["pages"])
+
     results = []
     for lang, relpath in cfg["pages"].items():
         path = os.path.join(HERE, relpath)
@@ -102,7 +118,7 @@ def main():
     seed_path = os.path.join(HERE, args.seed or cfg["seed"])
     seed = json.load(open(seed_path, encoding="utf-8"))
 
-    results = build_pages(cfg, seed, args.dry_run)
+    results = build_pages(cfg, seed, args.dry_run, args.board)
 
     print("board=%s  people=%d  seed=%s  %s"
           % (args.board, len(seed["people"]), os.path.relpath(seed_path, HERE),
