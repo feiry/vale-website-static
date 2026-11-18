@@ -171,10 +171,16 @@ def parse_unit(html, ns, start, end):
     card = block[:modal_at]
     modal = block[modal_at:]
 
-    # Role + name: the card's first h4/h2 component-heading pair.
+    # Role + name: the card's first h4/h2 component-heading pair. The modal
+    # repeats a role/name pair at its top; usually identical to the card, but a
+    # few live blocks differ (e.g. one card "Vice President Director" vs modal
+    # "Director"), so we capture the modal pair too for faithful round-tripping.
     headings = [(m.group(1), _clean(m.group(2))) for m in _H_RE.finditer(card)]
     role = next((t for tag, t in headings if tag == "h4" and t), "")
     name = next((t for tag, t in headings if tag == "h2" and t), "")
+    modal_heads = [(m.group(1), _clean(m.group(2))) for m in _H_RE.finditer(modal)]
+    role_modal = next((t for tag, t in modal_heads if tag == "h4" and t), role)
+    name_modal = next((t for tag, t in modal_heads if tag == "h2" and t), name)
 
     # Short bio: first non-empty rich-text block in the card.
     short_bio = ""
@@ -217,6 +223,8 @@ def parse_unit(html, ns, start, end):
         "ns": ns,
         "name": name,
         "role": role,
+        "role_modal": role_modal,
+        "name_modal": name_modal,
         "photos": photos,
         "short_bio": short_bio,
         "profile": profile,

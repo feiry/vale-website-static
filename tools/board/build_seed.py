@@ -65,7 +65,7 @@ def build_directors():
                 "value_en": ev.get("value_html", ""),
                 "value_id": dv.get("value_html", ""),
             }
-        people.append({
+        rec = {
             "id": _slug(e["name"]),
             "ns": ns,                       # existing modal namespace (reused on build)
             "name": e["name"],
@@ -77,7 +77,15 @@ def build_directors():
             "profile": profile,
             "update_note_en": e["update_note"],
             "update_note_id": d["update_note"],
-        })
+        }
+        # Preserve any card/modal divergence so the renderer can restore both
+        # headings exactly (only written when they differ — rare live quirk).
+        for lang, src in (("en", e), ("id", d)):
+            if src["role_modal"] != src["role"]:
+                rec["role_modal_%s" % lang] = src["role_modal"]
+            if src["name_modal"] != src["name"]:
+                rec["name_modal_%s" % lang] = src["name_modal"]
+        people.append(rec)
     return {
         "_meta": {
             "board": "directors",
