@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""build-board.py — regenerate a board's EN + ID pages from its people.json.
+
+Drives the board renderers from the one bilingual seed, writing the two language
+pages of a board. Directors and Commissioners use separate renderers (different
+page markup); this is the single entry point for both.
+
+Usage:
+  python3 build-board.py directors      [--seed site-data/directors.json] [-n]
+  python3 build-board.py commissioners  [--seed site-data/commissioners.json] [-n]
+
+  -n / --dry-run : build in memory and report what WOULD change per page (byte
+                   delta + whether a person was added/removed/reordered), without
+                   writing any file. Always run this first.
+
+Without --dry-run the regenerated pages overwrite the mirror pages in site/. The
+deploy to dev/prod is a separate, manual step (upload the 4 changed blobs); this
+tool never touches the network.
+
+Fidelity contract: rebuilding from the UNEDITED seed reproduces the current CLEAN
+page (cruft removed) byte-for-byte — enforced by the board renderer's idempotency
+gate. Any larger diff on a dry-run means the seed changed, which is the point.
+"""
+
+import argparse
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "tools", "board"))
+
+import directors_extract as dx          # noqa: E402
+import build_directors as bd            # noqa: E402
+
+BOARDS = {
+    "directors": {
+        "seed": "site-data/directors.json",
+        "pages": {
+            "en": "site/vale.com/indonesia/board-of-directors.html",
+            "id": "site/vale.com/in/indonesia/direksi.html",
+        },
+        "renderer": bd,
+    },
+    # commissioners wired in once build_commissioners.py lands.
+}
+
+
+def _clean_page_directors(html):
+    return dx.regenerate(html, keep_order=[n for n in dx.NAMESPACE_ORDER
+                                           if n not in dx.CRUFT_NAMESPACES])
+
+
+def build_directors_pages(cfg, seed, dry_run):
+    results = []
+    for lang, relpath in cfg["pages"].items():
+        path = os.path.join(HERE, relpath)
+        original = open(path, encoding="utf-8").read()
+        regen = bd.regenerate(original, seed, lang)
+
+        clean = _clean_page_directors(original)
+        noop = (regen == clean)
+        delta = len(regen) - len(original)
+        results.append({
+            "lang": lang, "path": relpath, "regen": regen,
+            "noop_vs_clean": noop, "byte_delta": delta,
+            "orig_len": len(original), "new_len": len(regen),
+        })
+
+    if not dry_run:
+        for r in results:
+            with open(os.path.join(HERE, r["path"]), "w", encoding="utf-8") as f:
+                f.write(r["regen"])
+    return results
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("board", choices=sorted(BOARDS))
+    ap.add_argument("--seed", default=None)
+    ap.add_argument("-n", "--dry-run", action="store_true")
+    args = ap.parse_args()
+
+    cfg = BOARDS[args.board]
+    seed_path = os.path.join(HERE, args.seed or cfg["seed"])
+    seed = json.load(open(seed_path, encoding="utf-8"))
+
+    if args.board == "directors":
+        results = build_directors_pages(cfg, seed, args.dry_run)
+    else:
+        print("ERROR: %s renderer not wired yet" % args.board, file=sys.stderr)
+        sys.exit(2)
+
+    print("board=%s  people=%d  seed=%s  %s"
+          % (args.board, len(seed["people"]), os.path.relpath(seed_path, HERE),
+             "(dry-run)" if args.dry_run else "(WROTE pages)"))
+    for r in results:
+        tag = ("no-op vs clean page" if r["noop_vs_clean"]
+               else "CHANGED (Δ%+d bytes)" % r["byte_delta"])
+        print("  %-3s %-45s  %s" % (r["lang"], r["path"], tag))
+    if args.dry_run:
+        print("\nDry-run only — no files written. Re-run without -n to write the "
+              "pages, then deploy the changed blobs to dev.")
+
+
+if __name__ == "__main__":
+    main()
