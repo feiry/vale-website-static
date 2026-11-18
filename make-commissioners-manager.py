@@ -144,12 +144,23 @@ function act(i,a,card){
 }
 function addPerson(){ people.push(blankPerson()); render(); keepOpen(people.length-1); }
 
-function save(){
+async function save(){
   const out = people.filter(p=>!p._rm).map(p=>{ const o={...p}; delete o._rm; return o; });
   if(!out.length){ alert('A board must have at least one person.'); return; }
   const payload = {_meta:{...SEED._meta, generated:new Date().toISOString().slice(0,10),
     source:'commissioners-manager'}, people: out};
-  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const json = JSON.stringify(payload,null,2);
+  // Hosted on claude.ai (e.g. opened from an iPad): save through the downloads
+  // capability. Opened locally (file:// double-click): fall back to a blob link.
+  let dl=null;
+  try{ dl = window.claude && await window.claude.use('downloads'); }catch(e){}
+  if(dl){
+    try{ await dl.save({filename:'commissioners.json', data:json});
+         alert('Saved commissioners.json. Send it to GDI.'); }
+    catch(e){ if(e&&e.code!=='declined') alert('Save failed: '+(e.message||e.code||e)); }
+    return;
+  }
+  const blob=new Blob([json],{type:'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
   a.download='commissioners.json'; a.click();
 }
