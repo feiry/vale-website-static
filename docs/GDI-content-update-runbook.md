@@ -177,6 +177,44 @@ rewrite refs to disk forms → `fix-lang-toggle.py` → edit BOTH twins → depl
 
 ---
 
+## 4c. Board request — Directors / Commissioners (`board`)
+
+COMMs edits the board in a visual manager (`directors-manager.html` /
+`commissioners-manager.html` in `_Templates/`) and submits a `directors.json` or
+`commissioners.json` (+ any new photo). One submission updates BOTH language pages of
+that board, so the two languages never drift.
+
+```bash
+# 1. Validate + stage the request (1-Submitted -> 2-In-Progress) as usual.
+
+# 2. Drop the submitted JSON into site-data/ (source of truth, like documents.json):
+cp "<request>/directors.json" site-data/directors.json          # or commissioners.json
+
+# 3. Regenerate the board's EN+ID pages from the seed. Dry-run first:
+python3 build-board.py directors --dry-run                      # or commissioners
+#   reports per page: "no-op vs clean page" or "CHANGED (Δ bytes)".
+python3 build-board.py directors                               # writes the mirror pages
+```
+
+- **New photo:** if the request adds/replaces a photo, place the image file at the board's
+  blob folder `site/vale.com/documents/44618/<folder>/<name>.png` (directors:
+  `9150154`; commissioners: `1029929` or `1830223`) BEFORE deploy, and deploy that blob
+  too. Resize to a square portrait to match the others.
+- The build re-emits each person's own markup block-for-block; a rebuild from an UNEDITED
+  seed is byte-identical to the current page minus known cruft (stale duplicate blocks it
+  drops on first run). No redesign.
+- **Changed files to deploy:** the 2 board HTML pages (EN + ID) + any new photo blob.
+  Directors EN `/indonesia/board-of-directors.html`, ID `/in/indonesia/direksi.html`;
+  Commissioners EN `/indonesia/board-of-commisioners.html` (note the misspelling), ID
+  `/in/indonesia/dewan-komisaris.html`.
+- **Commit the seed** (`site-data/directors.json` / `commissioners.json`) so git stays in
+  sync with prod — same discipline as `documents.json` / `news-indonesia.json`.
+
+Then run the pre-deploy checklist and deploy (§5–6). **Re-copy the regenerated managers to
+`_Templates/` at close-out (§6d) — mandatory.**
+
+---
+
 ## 5. Pre-deploy checklist (run for EVERY change)
 
 ```
@@ -243,6 +281,28 @@ Share the dev URL(s) with the COMMs approver **Maman Ashari Hasan Tjokke**
 Move the request folder to `3-Done-Deployed/` and add a `deployed.txt`
 (live URLs + timestamp).
 
+**Re-copy any STATEFUL manager you regenerated to `_Templates/` (mandatory).**
+The board managers (`directors-manager.html`, `commissioners-manager.html`) and the
+vacancy manager (`vacancy-manager.html`) embed the CURRENT live roster/rows. They are
+regenerated locally on each change but the OneDrive `_Templates/` copy COMMs actually
+opens does NOT auto-update. If COMMs opens a stale template, their next request shows the
+wrong people/list and can fail validation.
+
+```bash
+TPL="$HOME/Library/CloudStorage/OneDrive-SharedLibraries-PTValeIndonesiaTbk/Valeindonesia.com Update - Request/_Templates"
+
+# Board change just deployed? Regenerate from the (now updated) seed and re-copy:
+python3 make-directors-manager.py        # or make-commissioners-manager.py
+cp "$TPL/directors-manager.html" "$TPL/directors-manager.html.bak-$(date +%Y%m%d)"   # back up first
+cp directors-manager.html "$TPL/directors-manager.html"
+
+# Verify the new person + updated "as of <today>" date are present in the OneDrive copy.
+```
+
+Same step applies to the vacancy manager after a loker deploy (see
+`docs/GDI-vacancy-update-runbook.md`). If a generator embeds live state, its `_Templates/`
+copy must be refreshed here.
+
 ---
 
 ## Gotchas (bite every time if forgotten)
@@ -261,3 +321,7 @@ Move the request folder to `3-Done-Deployed/` and add a `deployed.txt`
   URLs don't exist on the static host).
 - **PIM is time-boxed** — prod deploys must finish inside the activation window; expect to
   re-activate + clear the token cache each prod session.
+- **Stale `_Templates/` manager** — the board + vacancy managers embed the live roster/list.
+  After deploying a board or vacancy change you MUST re-copy the regenerated manager into
+  OneDrive `_Templates/` (§6d). Skip it and COMMs' next request is built on an out-of-date
+  list and may fail validation. Confirmed stale for vacancy on 2026-09-21.
