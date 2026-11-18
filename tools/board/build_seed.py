@@ -116,6 +116,10 @@ def build_commissioners():
             "role_id": d["role"],
             "bio_en": e["bio"],
             "bio_id": d["bio"],
+            # Raw bio HTML (keeps <br>/<p>) so the renderer restores an unedited
+            # bio byte-for-byte; the manager shows/edits the cleaned bio above.
+            "bio_raw_en": e["bio_raw"],
+            "bio_raw_id": d["bio_raw"],
         })
     return {
         "_meta": {

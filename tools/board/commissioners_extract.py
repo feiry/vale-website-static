@@ -121,23 +121,59 @@ def person_rows(html):
     return rows
 
 
+# The role/name headings inside the rich-text value, with their exact span.
+_H4_SPAN_RE = re.compile(r"<h4>(.*?)</h4>", re.S)
+_H2_SPAN_RE = re.compile(r"<h2>(.*?)</h2>", re.S)
+# The inner text of a <span class="text-...">...</span> heading wrapper.
+_SPAN_INNER_RE = re.compile(r'<span[^>]*>(.*?)</span>', re.S)
+
+
 def parse_person(html, start, end):
-    """Parse one person-row into a record."""
+    """Parse one person-row into a record.
+
+    The row's one rich-text value carries everything:
+        \\n  <h4><span class="text-primary">ROLE</span></h4>
+        \\n  <h2><span class="text-warning">NAME</span></h2> BIO_HTML
+    We keep the cleaned role/name/bio (for the roster + manager) AND the raw
+    pieces needed to recompose the value byte-for-byte (for the renderer):
+      - rich_prefix : everything up to and including the <h4>…</h4>\\n<h2>…</h2>
+        BUT with the role/name inner text located by span so they can be swapped,
+      - bio_raw     : the raw HTML after the </h2> (leading space kept)."""
     blk = html[start:end]
-    role = _clean(_ROLE_RE.search(blk).group(1))
-    name = _clean(_NAME_RE.search(blk).group(1))
     img = _IMG_RE.search(blk)
     photo = img.group(1) if img else ""
-    # Full profile = the row's rich-text block, minus the leading role/name
-    # headings (the bio text that follows).
-    bio = ""
+
     pm = _PARA_RE.search(blk)
-    if pm:
-        body = pm.group(1)
-        body = _NAME_RE.sub("", _ROLE_RE.sub("", body), count=1)
-        bio = _clean(body)
+    raw = pm.group(1) if pm else ""
+
+    role_m = _H4_SPAN_RE.search(raw)
+    name_m = _H2_SPAN_RE.search(raw)
+    role = _clean(role_m.group(1)) if role_m else ""
+    name = _clean(name_m.group(1)) if name_m else ""
+
+    # bio_raw = everything after the </h2> close tag (keeps the leading space and
+    # the <br>/<p> markup), so the renderer restores it verbatim when unchanged.
+    bio_raw = raw[name_m.end():] if name_m else raw
+    bio = _clean(bio_raw)
+
+    # The heading inner texts (inside the <span>) and their absolute spans within
+    # the page, for targeted replacement by the renderer.
+    def span_inner(outer_m):
+        if not outer_m:
+            return None
+        inner = _SPAN_INNER_RE.search(outer_m.group(1))
+        if not inner:
+            return None
+        base = start + pm.start(1) + outer_m.start(1)
+        return (base + inner.start(1), base + inner.end(1))
+
     return {"name": name, "role": role, "photo": photo,
-            "bio": bio, "span": (start, end)}
+            "bio": bio, "bio_raw": bio_raw,
+            "role_span": span_inner(role_m), "name_span": span_inner(name_m),
+            "bio_raw_span": ((start + pm.start(1) + name_m.end(),
+                              start + pm.start(1) + len(raw))
+                             if (pm and name_m) else None),
+            "span": (start, end)}
 
 
 def _dup_person_index(records):

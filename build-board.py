@@ -32,6 +32,19 @@ sys.path.insert(0, os.path.join(HERE, "tools", "board"))
 
 import directors_extract as dx          # noqa: E402
 import build_directors as bd            # noqa: E402
+import commissioners_extract as cx      # noqa: E402
+import build_commissioners as bc        # noqa: E402
+
+
+def _clean_directors(html):
+    return dx.regenerate(html, keep_order=[n for n in dx.NAMESPACE_ORDER
+                                           if n not in dx.CRUFT_NAMESPACES])
+
+
+def _clean_commissioners(html):
+    clean, _ = cx.regenerate_clean(html)
+    return clean
+
 
 BOARDS = {
     "directors": {
@@ -40,25 +53,29 @@ BOARDS = {
             "en": "site/vale.com/indonesia/board-of-directors.html",
             "id": "site/vale.com/in/indonesia/direksi.html",
         },
-        "renderer": bd,
+        "render": bd.regenerate,
+        "clean": _clean_directors,
     },
-    # commissioners wired in once build_commissioners.py lands.
+    "commissioners": {
+        "seed": "site-data/commissioners.json",
+        "pages": {
+            "en": "site/vale.com/indonesia/board-of-commisioners.html",
+            "id": "site/vale.com/in/indonesia/dewan-komisaris.html",
+        },
+        "render": bc.regenerate,
+        "clean": _clean_commissioners,
+    },
 }
 
 
-def _clean_page_directors(html):
-    return dx.regenerate(html, keep_order=[n for n in dx.NAMESPACE_ORDER
-                                           if n not in dx.CRUFT_NAMESPACES])
-
-
-def build_directors_pages(cfg, seed, dry_run):
+def build_pages(cfg, seed, dry_run):
     results = []
     for lang, relpath in cfg["pages"].items():
         path = os.path.join(HERE, relpath)
         original = open(path, encoding="utf-8").read()
-        regen = bd.regenerate(original, seed, lang)
+        regen = cfg["render"](original, seed, lang)
 
-        clean = _clean_page_directors(original)
+        clean = cfg["clean"](original)
         noop = (regen == clean)
         delta = len(regen) - len(original)
         results.append({
@@ -85,11 +102,7 @@ def main():
     seed_path = os.path.join(HERE, args.seed or cfg["seed"])
     seed = json.load(open(seed_path, encoding="utf-8"))
 
-    if args.board == "directors":
-        results = build_directors_pages(cfg, seed, args.dry_run)
-    else:
-        print("ERROR: %s renderer not wired yet" % args.board, file=sys.stderr)
-        sys.exit(2)
+    results = build_pages(cfg, seed, args.dry_run)
 
     print("board=%s  people=%d  seed=%s  %s"
           % (args.board, len(seed["people"]), os.path.relpath(seed_path, HERE),
