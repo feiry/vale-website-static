@@ -30,17 +30,60 @@ between units and (b) the deliberately dropped cruft units. The round-trip test
 (`roundtrip_diff`) enforces exactly that.
 """
 
+import os
 import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import layout_visibility as lv  # noqa: E402
 
 # ---- the per-page board structure -----------------------------------------
 
 # Marker that sits inside the class attribute of each person's innermost row div.
 ROW_MARKER = "lfr-layout-structure-item-row container"
 
-# Ordered namespaces and which are cruft (dropped from the clean roster).
+# Full observed namespace order on the live page (document order, cruft
+# included). The EN and ID pages share the SAME namespaces in the SAME order,
+# which is how the two languages pair up person-for-person.
 NAMESPACE_ORDER = ["tafg", "mkhu", "hrvy", "xkir", "jqtm",
                    "lqew", "hiol", "vgbg", "hhuc", "bgpw"]
-CRUFT_NAMESPACES = {"mkhu", "jqtm"}
+
+# CRUFT is no longer a hand-maintained list: a unit is cruft when its OUTERMOST
+# layout-structure container is hidden with display:none in the external layout
+# CSS (see layout_visibility). On the live page this resolves to:
+#   mkhu (dup "Acting President Director" Bernardus + stale Febriany Eddy),
+#   xkir (hidden/dead Heriyanto draft — his VISIBLE card is jqtm),
+#   hhuc (hidden Luke Mahony).
+# The visible roster, in document order, is the canonical board order:
+#   tafg Bernardus, hrvy Abu Ashar, jqtm Heriyanto, lqew Budiawansyah,
+#   hiol Rizky, vgbg Asril, bgpw Slamet.
+# A per-page cache so repeated calls don't refetch; keyed by the page's own
+# layout-CSS href (each board page loads a different plid-specific CSS).
+_HIDDEN_CACHE = {}
+
+
+def hidden_uuids(html):
+    """The set of hidden outer-UUID prefixes for THIS page (cached; derived from
+    the page's own layout CSS, falling back to the pinned set offline)."""
+    import re as _re
+    m = _re.search(r'/o/layout-common-styles/main\.css[^"]*', html)
+    key = m.group(0) if m else ""
+    if key not in _HIDDEN_CACHE:
+        _HIDDEN_CACHE[key] = lv.hidden_for_page(html)
+    return _HIDDEN_CACHE[key]
+
+
+def cruft_namespaces(html):
+    """Namespaces whose unit is hidden (display:none outer container) — cruft."""
+    hidden = hidden_uuids(html)
+    return {ns for ns, s, e in find_units(html)
+            if lv.outer_is_hidden(_unit_outer_uuid(html, s), hidden)}
+
+
+# Back-compat alias: the OLD (partly-wrong) hand-maintained cruft set. Kept so
+# nothing imports a missing name; prefer cruft_namespaces(html) which is
+# visibility-driven and correct (mkhu, xkir, hhuc on the live page).
+CRUFT_NAMESPACES = {"mkhu", "xkir", "hhuc"}
 
 # A tag token: name, closing flag, and self-close flag. Attribute values that
 # contain '>' are protected by consuming quoted strings.
@@ -104,10 +147,25 @@ def find_units(html):
         units.append((ns_m.group(1), outer, end))
 
     got = [u[0] for u in units]
-    if got != NAMESPACE_ORDER:
+    if sorted(got) != sorted(NAMESPACE_ORDER) or got != NAMESPACE_ORDER:
         raise DirectorsStructureError(
             "unexpected unit namespaces/order: %r != %r" % (got, NAMESPACE_ORDER))
     return units
+
+
+def _unit_outer_uuid(html, start):
+    """The 8-char UUID prefix of the unit's outermost layout container (the div
+    at `start`). Used to decide whether the unit is hidden (cruft)."""
+    m = re.search(r'data-layout-structure-item-id="([0-9a-f]{8})',
+                  html[start:start + 400])
+    return m.group(1) if m else ""
+
+
+def visible_order(html):
+    """The namespaces of VISIBLE units, in document order — the canonical board
+    order (cruft/hidden units removed)."""
+    cruft = cruft_namespaces(html)
+    return [ns for ns, s, e in find_units(html) if ns not in cruft]
 
 
 def section_span(html):
@@ -163,9 +221,12 @@ def _clean(s):
     return re.sub(r"\s+", " ", s).strip()
 
 
-def parse_unit(html, ns, start, end):
+def parse_unit(html, ns, start, end, hidden=None):
     """Parse a person unit into a record. The card (before the modal) gives the
-    canonical role/name/short-bio; the modal gives the full profile body."""
+    canonical role/name/short-bio; the modal gives the full profile body.
+
+    `hidden` is the page's hidden outer-UUID set (for the is_cruft flag); if None
+    it is derived from the page."""
     block = html[start:end]
     modal_at = block.find('id="modal-%s"' % ns)
     card = block[:modal_at]
@@ -229,14 +290,18 @@ def parse_unit(html, ns, start, end):
         "short_bio": short_bio,
         "profile": profile,
         "update_note": update_note,
-        "is_cruft": ns in CRUFT_NAMESPACES,
+        "outer_uuid": _unit_outer_uuid(html, start),
+        "is_cruft": lv.outer_is_hidden(
+            _unit_outer_uuid(html, start),
+            hidden if hidden is not None else hidden_uuids(html)),
         "span": (start, end),
     }
 
 
 def extract(html):
     """Ordered list of parsed person records for the page (cruft flagged)."""
-    return [parse_unit(html, ns, s, e) for ns, s, e in find_units(html)]
+    hidden = hidden_uuids(html)
+    return [parse_unit(html, ns, s, e, hidden) for ns, s, e in find_units(html)]
 
 
 # ---- round-trip fidelity gate ---------------------------------------------
@@ -254,7 +319,7 @@ def regenerate(html, keep_order=None):
     sec_start, sec_end = units[0][1], units[-1][2]
 
     if keep_order is None:
-        keep_order = [ns for ns in NAMESPACE_ORDER if ns not in CRUFT_NAMESPACES]
+        keep_order = visible_order(html)
 
     # Inter-unit separator the page uses between sibling units (whitespace only).
     sep = html[units[0][2]:units[1][1]]

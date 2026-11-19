@@ -48,12 +48,19 @@ def _slug(name):
 
 
 def build_directors():
-    en = {r["ns"]: r for r in dx.extract(_read(DIR_EN))}
-    idn = {r["ns"]: r for r in dx.extract(_read(DIR_ID))}
+    en_html, id_html = _read(DIR_EN), _read(DIR_ID)
+    en = {r["ns"]: r for r in dx.extract(en_html)}
+    idn = {r["ns"]: r for r in dx.extract(id_html)}
+    # VISIBLE namespaces in document order = the canonical board order. Cruft /
+    # hidden (display:none) units are dropped; the EN and ID pages share the same
+    # namespaces + order, so one order drives both. (Heriyanto's visible card is
+    # jqtm, not the hidden xkir; Luke Mahony's only block is hidden → excluded.)
+    order = dx.visible_order(en_html)
+    if order != dx.visible_order(id_html):
+        raise SystemExit("directors EN/ID visible order mismatch: %r vs %r"
+                         % (order, dx.visible_order(id_html)))
     people = []
-    for ns in dx.NAMESPACE_ORDER:
-        if ns in dx.CRUFT_NAMESPACES:
-            continue
+    for ns in order:
         e, d = en[ns], idn[ns]
         profile = {}
         for key in dx.PROFILE_FIELD_KEYS:

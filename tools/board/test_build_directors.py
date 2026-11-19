@@ -27,8 +27,7 @@ SEED = os.path.join(REPO, "site-data/directors.json")
 
 
 def clean_page(html):
-    return dx.regenerate(html, keep_order=[n for n in dx.NAMESPACE_ORDER
-                                           if n not in dx.CRUFT_NAMESPACES])
+    return dx.regenerate(html, keep_order=dx.visible_order(html))
 
 
 def output_blocks(html):
@@ -77,17 +76,16 @@ def main():
     s["people"] = [s["people"][-1]] + s["people"][:-1]
     r = bd.regenerate(html, s, "en")
     order = [ns for ns, a, b in output_blocks(r)]
-    reorder_ok = order[0] == "bgpw" and set(order) == {
-        n for n in dx.NAMESPACE_ORDER if n not in dx.CRUFT_NAMESPACES}
+    reorder_ok = order[0] == "bgpw" and set(order) == set(dx.visible_order(html))
     print("[%s] reorder: order=%s" % ("PASS" if reorder_ok else "FAIL", order))
     failures += not reorder_ok
 
-    # 4. remove: drop Budiawansyah (lqew).
+    # 4. remove: drop Budiawansyah (lqew). Baseline visible roster is 7 → 6 left.
     s = copy.deepcopy(seed)
     s["people"] = [p for p in s["people"] if p["id"] != "budiawansyah"]
     r = bd.regenerate(html, s, "en")
     order = [ns for ns, a, b in output_blocks(r)]
-    remove_ok = "lqew" not in order and len(order) == 7
+    remove_ok = "lqew" not in order and len(order) == 6
     print("[%s] remove: order=%s" % ("PASS" if remove_ok else "FAIL", order))
     failures += not remove_ok
 
@@ -113,12 +111,18 @@ def main():
         if ns == new_ns:
             nb = r[a:b]
     vals_ok = nb is not None and all("EN-%s" % k in nb for k in dx.PROFILE_FIELD_KEYS)
-    add_ok = (len(blocks) == 9 and "Added Director" in r
+    # the new (templated) block must be VISIBLE — its outer container uuid must
+    # NOT be in the hidden set (the old template was Heriyanto's HIDDEN block).
+    import layout_visibility as lv
+    new_outer = re.search(r'data-layout-structure-item-id="([0-9a-f]{8})', nb).group(1) if nb else ""
+    vis_ok = nb is not None and not lv.outer_is_hidden(new_outer, dx.hidden_uuids(html))
+    # baseline visible roster is 7 → adding one new director = 8 blocks.
+    add_ok = (len(blocks) == 8 and "Added Director" in r
               and 'id="link-to-modal-%s"' % new_ns in r
-              and len(frags) == len(set(frags)) and vals_ok)
-    print("[%s] add: blocks=%d new_ns=%s all9=%s uniq_frag=%s"
+              and len(frags) == len(set(frags)) and vals_ok and vis_ok)
+    print("[%s] add: blocks=%d new_ns=%s all9=%s uniq_frag=%s visible=%s"
           % ("PASS" if add_ok else "FAIL", len(blocks), new_ns, vals_ok,
-             len(frags) == len(set(frags))))
+             len(frags) == len(set(frags)), vis_ok))
     failures += not add_ok
 
     print()

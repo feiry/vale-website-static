@@ -37,8 +37,8 @@ import build_commissioners as bc        # noqa: E402
 
 
 def _clean_directors(html):
-    return dx.regenerate(html, keep_order=[n for n in dx.NAMESPACE_ORDER
-                                           if n not in dx.CRUFT_NAMESPACES])
+    # Keep exactly the VISIBLE units (hidden/cruft dropped), in document order.
+    return dx.regenerate(html, keep_order=dx.visible_order(html))
 
 
 def _clean_commissioners(html):

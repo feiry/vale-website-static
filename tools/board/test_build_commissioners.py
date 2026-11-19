@@ -4,10 +4,13 @@ Run:  python3 -I tools/board/test_build_commissioners.py
 
 Checks:
   1. IDEMPOTENCY — rebuilding from the UNEDITED seed reproduces the current CLEAN
-     page (duplicate Retno removed) byte-for-byte, EN and ID.
+     page (all cruft — hidden display:none cards + duplicate Retno — removed)
+     byte-for-byte, EN and ID. The clean page has 10 VISIBLE commissioners.
   2. EDIT is LOCAL — editing one person's bio changes only a small region around
      that bio; row count and everyone else's bytes are preserved.
   3. ROLE / NAME edits apply.
+  4. ADD / REMOVE / REORDER (structural path), with no cross-card template leak.
+  5. VISIBILITY — the rebuilt page has no hidden (display:none) rows.
 """
 
 import copy
@@ -39,11 +42,14 @@ def main():
     html = open(EN, encoding="utf-8").read()
     clean, _ = cx.regenerate_clean(html)
 
+    # The clean (visible-only) page has 10 commissioners.
+    N = 10
+
     # edit one bio -> small local change, same row count, text present.
     s = copy.deepcopy(seed)
     s["people"][0]["bio_en"] = "A short replacement bio for the first person."
     r = bc.regenerate(html, s, "en")
-    rows_ok = len(cx.person_rows(r)) == 15
+    rows_ok = len(cx.person_rows(r)) == N
     text_ok = "A short replacement bio for the first person." in r
     # everyone else's row bytes unchanged: compare each row's own bytes between
     # the clean page and the rebuilt page, keyed by name (spans are relative to
@@ -77,14 +83,15 @@ def main():
         "role_en": "Commissioner", "role_id": "Komisaris",
         "bio_en": "A new commissioner bio.", "bio_id": "Bio baru."})
     r = bc.regenerate(html, s, "en")
-    add_ok = len(cx.person_rows(r)) == 16 and "New Commissioner" in r
+    add_ok = len(cx.person_rows(r)) == N + 1 and "New Commissioner" in r
     print("[%s] add: rows=%d" % ("PASS" if add_ok else "FAIL", len(cx.person_rows(r))))
     failures += not add_ok
 
+    # remove an EXISTING (visible) person from the seed — Shiro Imai.
     s = copy.deepcopy(seed)
-    s["people"] = [p for p in s["people"] if p["id"] != "yusuke-niwa"]
+    s["people"] = [p for p in s["people"] if p["id"] != "shiro-imai"]
     r = bc.regenerate(html, s, "en")
-    rm_ok = len(cx.person_rows(r)) == 14 and "Yusuke" not in r
+    rm_ok = len(cx.person_rows(r)) == N - 1 and "Shiro" not in r
     print("[%s] remove: rows=%d" % ("PASS" if rm_ok else "FAIL", len(cx.person_rows(r))))
     failures += not rm_ok
 
@@ -100,10 +107,20 @@ def main():
         if bc._TEMPLATE_PERSON in blk and rec["name"] != bc._TEMPLATE_PERSON:
             leak = True
     reorder_ok = (first == "Marita Alisjahbana"
-                  and len(cx.person_rows(r)) == 15 and not leak)
+                  and len(cx.person_rows(r)) == N and not leak)
     print("[%s] reorder: first=%s rows=%d leak=%s"
           % ("PASS" if reorder_ok else "FAIL", first, len(cx.person_rows(r)), leak))
     failures += not reorder_ok
+
+    # 5. visibility: the rebuilt (unedited) page has NO hidden rows.
+    import layout_visibility as lv
+    r = bc.regenerate(html, seed, "en")
+    hidden = lv.hidden_for_page(r)
+    hid = [cx.parse_person(r, s0, e0)["name"] for s0, e0 in cx.person_rows(r)
+           if lv.outer_is_hidden(cx.parse_person(r, s0, e0)["row_uuid"], hidden)]
+    vis_ok = not hid
+    print("[%s] visibility: hidden rows=%s" % ("PASS" if vis_ok else "FAIL", hid or "NONE"))
+    failures += not vis_ok
 
     print()
     if failures:

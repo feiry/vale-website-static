@@ -183,11 +183,16 @@ def render_existing(html, ns, person, span):
 # ---- add a new person from a template block ---------------------------------
 
 # A clean template person: single photo path (one responsive pair), no update
-# note, card role == modal role. Its layout-structure UUIDs (which carry the
-# per-UUID CSS rules that style the block) are REUSED so a new block inherits
-# identical styling; only the modal namespace and the fragment ids (inert
-# wrappers, must stay unique HTML ids) are regenerated.
-TEMPLATE_NS = "xkir"
+# note, card role == modal role, and — critically — a VISIBLE block (its outer
+# layout container is not display:none in the layout CSS). Its layout-structure
+# UUIDs (which carry the per-UUID CSS rules that style the block) are REUSED so a
+# new block inherits identical styling; only the modal namespace and the fragment
+# ids (inert wrappers, must stay unique HTML ids) are regenerated.
+#
+# NB: the former template `xkir` was Heriyanto's HIDDEN (display:none) draft
+# block — templating from it produced invisible cards. `jqtm` is Heriyanto's
+# VISIBLE card: same clean shape, but it actually renders.
+TEMPLATE_NS = "jqtm"
 
 _NS_ALPHA = "abcdefghijklmnopqrstuvwxyz"
 

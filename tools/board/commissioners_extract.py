@@ -42,9 +42,14 @@ Like the rest of this repo's page tools we work on raw offsets and never
 reserialize; the round-trip test enforces byte fidelity.
 """
 
+import os
 import re
+import sys
 
 from directors_extract import _match_div, _TAG  # reuse the proven div matcher
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import layout_visibility as lv  # noqa: E402
 
 SECTION_PARENT_CLASS = "layout-content portlet-layout"
 ROW_MARKER = "lfr-layout-structure-item-row container"
@@ -143,6 +148,11 @@ def parse_person(html, start, end):
     img = _IMG_RE.search(blk)
     photo = img.group(1) if img else ""
 
+    # The row-container's own layout UUID (8-char prefix). A commissioner card is
+    # hidden when THIS uuid carries a display:none rule in the page's layout CSS.
+    um = re.search(r'lfr-layout-structure-item-([0-9a-f]{8})', blk[:200])
+    row_uuid = um.group(1) if um else ""
+
     pm = _PARA_RE.search(blk)
     raw = pm.group(1) if pm else ""
 
@@ -169,6 +179,7 @@ def parse_person(html, start, end):
 
     return {"name": name, "role": role, "photo": photo,
             "bio": bio, "bio_raw": bio_raw,
+            "row_uuid": row_uuid,
             "role_span": span_inner(role_m), "name_span": span_inner(name_m),
             "bio_raw_span": ((start + pm.start(1) + name_m.end(),
                               start + pm.start(1) + len(raw))
@@ -186,13 +197,25 @@ def _dup_person_index(records):
     return None
 
 
+def hidden_uuids(html):
+    """Hidden row-UUID set for THIS commissioners page (from its own layout CSS;
+    falls back to the pinned set offline)."""
+    return lv.hidden_for_page(html)
+
+
 def extract(html):
-    """Ordered person records, cruft (duplicate) flagged."""
+    """Ordered person records, cruft flagged.
+
+    A record is cruft when EITHER its row-container is hidden (display:none in the
+    page's layout CSS) OR it is the back-to-back duplicate (same name+photo). The
+    visible roster is everything not flagged.
+    """
     rows = person_rows(html)
     records = [parse_person(html, s, e) for s, e in rows]
+    hidden = hidden_uuids(html)
     dup = _dup_person_index(records)
     for i, r in enumerate(records):
-        r["is_cruft"] = (i == dup)
+        r["is_cruft"] = (i == dup) or lv.outer_is_hidden(r["row_uuid"], hidden)
     return records
 
 
@@ -214,19 +237,25 @@ def regenerate_lossless(html):
 
 
 def regenerate_clean(html):
-    """Regenerate dropping the duplicate person-row. Returns the new page and the
-    (start, end) of the removed row so the test can verify an exact excision."""
+    """Regenerate dropping ALL cruft person-rows (hidden display:none cards +
+    the duplicate Retno). Returns the new page and the list of removed
+    (start, end) row spans. Rows are excised back-to-front so offsets stay valid;
+    each removed row takes the single whitespace separator that follows it, so the
+    remaining siblings stay joined exactly as before."""
     records = extract(html)
-    dup = next((r for r in records if r["is_cruft"]), None)
-    if dup is None:
-        return html, None
-    s, e = dup["span"]
-    # Remove the dup row and the single whitespace/separator that follows it,
-    # so the remaining siblings stay joined exactly as before.
-    after = html[e:]
-    ws = re.match(r"\s*", after).group(0)
-    new = html[:s] + html[e + len(ws):]
-    return new, (s, e, ws)
+    cruft = [r for r in records if r["is_cruft"]]
+    if not cruft:
+        return html, []
+    removed = []
+    new = html
+    # Excise back-to-front (largest start first) to keep offsets valid.
+    for r in sorted(cruft, key=lambda x: x["span"][0], reverse=True):
+        s, e = r["span"]
+        after = new[e:]
+        ws = re.match(r"\s*", after).group(0)
+        new = new[:s] + new[e + len(ws):]
+        removed.append((s, e, ws))
+    return new, removed
 
 
 def roundtrip_diff(html):

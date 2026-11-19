@@ -7,9 +7,9 @@ Proves, for BOTH the EN and ID commissioners page:
   1. LOSSLESS PARTITION — reassembling the section verbatim from its direct
      children is byte-identical to the original page.
 
-  2. CLEAN ROSTER — dropping the one duplicate person-row (Retno Marsudi, who
-     appears twice back-to-back) changes the page by exactly excising that row
-     (and the whitespace that followed it) and nothing else.
+  2. CLEAN ROSTER — dropping the cruft person-rows (every display:none-hidden
+     card + the duplicate Retno Marsudi) changes the page by exactly excising
+     those rows (and the whitespace that followed each) and nothing else.
 
   3. EN/ID PAIRING — both pages expose the same number of people in the same
      order (commissioners pair by position, not namespace).
@@ -35,12 +35,15 @@ def check_lossless(html):
 
 def check_clean_roster(html):
     new, removed = cx.regenerate_clean(html)
-    if removed is None:
-        return False, "no duplicate person found to drop"
-    s, e, ws = removed
-    expected = html[:s] + html[e + len(ws):]
+    if not removed:
+        return False, "no cruft rows found to drop"
+    # Independently reproduce the excision: remove each cruft row (+ its trailing
+    # whitespace) back-to-front; the result must match regenerate_clean exactly.
+    expected = html
+    for s, e, ws in sorted(removed, key=lambda x: x[0], reverse=True):
+        expected = expected[:s] + expected[e + len(ws):]
     if new == expected:
-        return True, "only the duplicate row (+trailing ws) removed"
+        return True, "exactly %d cruft row(s) (+trailing ws) removed" % len(removed)
     n = min(len(new), len(expected))
     i = next((k for k in range(n) if new[k] != expected[k]), n)
     return False, ("unexpected diff at %d: expected=%r got=%r"

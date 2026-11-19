@@ -158,13 +158,13 @@
     },
     {
       "id": "heriyanto-agung-putra",
-      "ns": "xkir",
+      "ns": "jqtm",
       "name": "Heriyanto Agung Putra",
       "photo": "/documents/44618/9150154/CHCO_Heriyanto+AP.png",
       "role_en": "Director",
       "role_id": "Direktur",
-      "bio_short_en": "Heriyanto Agung Putra obtained a Master’s degree in Business Strategy and Policy from the University of Indonesia. He has extensive experience in Human Resources, particularly in the aviation and financial industries.",
-      "bio_short_id": "Heriyanto Agung Putra meraih gelar Magister di bidang Strategi dan Kebijakan Bisnis dari Universitas Indonesia. Heriyanto Agung Putra memiliki pengalaman luas dalam bidang Sumber Daya Manusia, terutama di industri penerbangan dan finansial.",
+      "bio_short_en": "Heriyanto Agung Putra obtained a Master’s degree in Business Strategy and Policy from the University of Indonesia. He has extensive experience in Human Resources, particularly in the aviation and financial industries. Currently Heriyanto serves as Director and Chief Human Capital Officer.",
+      "bio_short_id": "Heriyanto Agung Putra meraih gelar Magister di bidang Strategi dan Kebijakan Bisnis dari Universitas Indonesia. Heriyanto Agung Putra memiliki pengalaman luas dalam bidang Sumber Daya Manusia, terutama di industri penerbangan dan finansial. Saat ini ia menjabat sebagai Direktur dan Chief Human Capital Officer.",
       "profile": {
         "period_in_office": {
           "label_en": "Period in Office",
@@ -175,76 +175,8 @@
         "age": {
           "label_en": "Age",
           "label_id": "Usia",
-          "value_en": "-",
-          "value_id": "-"
-        },
-        "nationality": {
-          "label_en": "Nationality",
-          "label_id": "Kewarganegaraan",
-          "value_en": "Indonesian",
-          "value_id": "Indonesia"
-        },
-        "domicile": {
-          "label_en": "Domicile",
-          "label_id": "Domisili",
-          "value_en": "Jakarta",
-          "value_id": "Jakarta"
-        },
-        "legal_basis_appointment": {
-          "label_en": "Legal Basis Appointment",
-          "label_id": "Dasar Hukum Pengangkatan",
-          "value_en": "Appointed as Director of the Company based on the Deed of Decision of the Extraordinary GMS on July 28, 2025.",
-          "value_id": "Diangkat sebagai Direktur berdasarkan Akta Keputusan RUPS Luar Biasa pada 28 Juli 2025."
-        },
-        "education_history": {
-          "label_en": "Education History",
-          "label_id": "Riwayat Pendidikan",
-          "value_en": "Master’s Degree in Business Strategy and Policy, University of Indonesia",
-          "value_id": "S2 Kebijakan Bisnis, Universitas Indonesia"
-        },
-        "concurrent_position": {
-          "label_en": "Concurrent Position",
-          "label_id": "Rangkap Jabatan",
-          "value_en": "Vice President Director at Zurich Indonesia",
-          "value_id": "Vice President Director at Zurich Indonesia"
-        },
-        "work_experience": {
-          "label_en": "Work Experience",
-          "label_id": "Pengalaman Kerja",
-          "value_en": "Vice President Director at Zurich Indonesia, 2023 – present<br> Human Capital Executive at PT Bank Danamon Indonesia Tbk, 2016 – 2023<br> PT Garuda Indonesia (Persero) Tbk, 2005 – 2016<br> General Manager of General Strategic Sourcing, 2002 – 2004",
-          "value_id": "Wakil Presiden Direktur di Zurich Indonesia, 2023 – sekarang<br> Eksekutif Human Capital di PT Bank Danamon Indonesia Tbk, (2016 – 2023)<br> PT Garuda Indonesia (Persero) Tbk, 2004 – 2016<br> Manajer Umum General Strategic Sourcing, 2002 – 2004"
-        },
-        "affiliate_relationship": {
-          "label_en": "Affiliate Relationship",
-          "label_id": "Hubungan Afiliasi",
-          "value_en": "Has no affiliate relationship with Shareholder, Board of Directors and other members of Board of Commissioners.",
-          "value_id": "Tidak memiliki hubungan afiliasi dengan Pemegang Saham, Direksi dan anggota Dewan Komisaris lainnya."
-        }
-      },
-      "update_note_en": "",
-      "update_note_id": ""
-    },
-    {
-      "id": "budiawansyah",
-      "ns": "lqew",
-      "name": "Budiawansyah",
-      "photo": "/documents/44618/9150154/CSCAO_Budiawansyah.png",
-      "role_en": "Director",
-      "role_id": "Direktur",
-      "bio_short_en": "Budiawansyah obtained a Master’s degree in Occupational Health & Safety from the University of Indonesia. He has been working at PT Vale since 2004 and has over 10 years of leadership experience in the areas of Safety, Health, and Operational Risk at PT Vale. Most recently, he served as Head of Institutional Relations & Permits. Currently Budiawansyah serves as Director and Chief Sustainability & Corporate Affairs Officer.",
-      "bio_short_id": "Budiawansyah meraih gelar Magister di bidang Kesehatan dan Keselamatan Kerja dari Universitas Indonesia. Ia telah bekerja di PT Vale sejak tahun 2004 dan memiliki lebih dari 10 tahun pengalaman kepemimpinan di bidang Keselamatan, Kesehatan, dan Risiko Operasional di PT Vale. Terakhir, ia menjabat sebagai Head of Institutional Relation & Permits. Saat ini Budiawansyah menjabat Direktur dan Chief Sustainability and Corporate Affairs Officer.",
-      "profile": {
-        "period_in_office": {
-          "label_en": "Period in Office",
-          "label_id": "Periode Jabatan",
-          "value_en": "July 2025 - 2028",
-          "value_id": "Juli 2025 - 2028"
-        },
-        "age": {
-          "label_en": "Age",
-          "label_id": "Usia",
-          "value_en": "<p>47 years old</p>",
-          "value_id": "<p>47 tahun</p>"
+          "value_en": "<p>60 years old</p>",
+          "value_id": "<p>60 tahun</p>"
         },
         "nationality": {
           "label_en": "Nationality",
@@ -262,13 +194,13 @@
           "label_en": "Legal Basis Appointment",
           "label_id": "Dasar Hukum Pengangkatan",
           "value_en": "<p>Appointed as the Director of the Company at the Extraordinary GMS on July 28, 2025, with the term of office effective from the closing of the EGMS until the Annual GMS in 2028.</p>",
-          "value_id": "<p>Diangkat sebagai Wakil Presiden Direktur Perseroan pada RUPS Tahunan tanggal 10 Juni 2024, untuk periode jabatan efektif sejak 28 Juni 2024 sampai dengan RUPST tahun 2027.</p>"
+          "value_id": "<p>Diangkat sebagai Direktur Perseroan pada RUPSLB tanggal 28 Juli 2025, untuk periode jabatan efektif sejak penutupan RUPSLB sampai dengan RUPST tahun 2028.</p>"
         },
         "education_history": {
           "label_en": "Education History",
           "label_id": "Riwayat Pendidikan",
-          "value_en": "<p>• Magister of Occupational Health and Safety, Universitas Indonesia<br>• Bachelor of Chemical Technic, UPN “Veteran” Yogyakarta</p>",
-          "value_id": "<p>Magister (S2) Kesehatan dan Keselamatan Kerja, Universitas Indonesia,<br>Sarjana (S1) Teknik Kimia, UPN “Veteran” Yogyakarta</p>"
+          "value_en": "Master’s Degree in Business Strategy and Policy, University of Indonesia",
+          "value_id": "S2 Kebijakan Bisnis, Universitas Indonesia"
         },
         "concurrent_position": {
           "label_en": "Concurrent Position",
@@ -279,13 +211,13 @@
         "work_experience": {
           "label_en": "Work Experience",
           "label_id": "Pengalaman Kerja",
-          "value_en": "<p>• Head of Institutional Relation &amp; Permits, PT Vale, 2024-2025<br>• Head of Strategic Permit and General Affairs, PT Vale, 2021-2024<br>• Mine Technical Manager – Health, Safety, Environment &amp; Operational Risk, Vale Wilayah Asia Pasifik [APAC], 2020-2021&nbsp;<br>• Mine Technical Manager – Kepala Health, Safety, Environment &amp; Operational Risk, PT Vale, 2018-2020<br>• Mine Technical Vice Manager – General Manager Health, Safety &amp; Emergency Response, PT Vale, 2013-2018<br>• General Manager of Operation &amp; Maintenance Improvement, PT Vale, 2011-2013<br>• Senior Process Engineer, PT Vale, 2004-2010<br>• Process Quality Engineer, PT Digitone Indonesia, 2002-2004</p>",
-          "value_id": "Kepala Institutional Relation &amp; Permits, PT Vale, 2024 – 2025<br> Kepala Strategic Permit and General AƯairs, PT Vale, 2021 – 2024<br> Kepala Teknik Tambang – Health, Safety, Environment &amp; Operational Risk, Vale Wilayah Asia Pasifik [APAC], 2020 – 2021<br> Kepala Teknik Tambang – Kepala Health, Safety, Environment &amp; Operational Risk, PT Vale, 2018 – 2020<br> Wakil Kepala Teknik Tambang – Manajer Umum Health, Safety &amp; Emergency Response, PT Vale, 2013 – 2018<br> Manajer Umum Operation &amp; Maintenance Improvement, PT Vale, 2011 – 2013<br> Senior Process Engineer, PT Vale, 2004 – 2010<br> Process Quality Engineer di PT Digitone Indonesia, 2002 – 2004"
+          "value_en": "<p>• Vice President Director, Zurich Indonesia, 2023–2025.&nbsp;<br>• Human Capital Executive, PT Bank Danamon Indonesia Tbk, 2016–2023.&nbsp;<br>• Human Capital Management and Corporate Affairs, PT Garuda Indonesia (Persero) Tbk, 2011–2016.&nbsp;<br>• Vice President of Human Capital Management, PT Garuda Indonesia (Persero) Tbk, 2009–2011.&nbsp;<br>• Vice President of Business Support, PT Garuda Indonesia (Persero) Tbk, 2005–2009.&nbsp;<br>• General Manager of General Strategic Sourcing, PT Garuda Indonesia (Persero) Tbk, 2002–2004.</p>",
+          "value_id": "Wakil Presiden Direktur di Zurich Indonesia, 2023 – sekarang<br> Eksekutif Human Capital di PT Bank Danamon Indonesia Tbk, (2016 – 2023)<br> PT Garuda Indonesia (Persero) Tbk, 2004 – 2016<br> Manajer Umum General Strategic Sourcing, 2002 – 2004"
         },
         "affiliate_relationship": {
           "label_en": "Affiliate Relationship",
           "label_id": "Hubungan Afiliasi",
-          "value_en": "Has no affiliate relationship with Shareholder, Board of Directors and Other members of Board of Commissioners.",
+          "value_en": "Has no affiliate relationship with Shareholder, Board of Directors and other members of Board of Commissioners.",
           "value_id": "Tidak memiliki hubungan afiliasi dengan Pemegang Saham, Direksi dan anggota Dewan Komisaris lainnya."
         }
       },
@@ -427,74 +359,6 @@
       },
       "update_note_en": "",
       "update_note_id": ""
-    },
-    {
-      "id": "luke-mahony",
-      "ns": "hhuc",
-      "name": "Luke Mahony",
-      "photo": "/documents/44618/9150154/luke-mahony.png",
-      "role_en": "Director",
-      "role_id": "Direktur",
-      "bio_short_en": "Luke Mahony earned a Master of Geomechanics at the University of New South Wales Australia. 21 years of experience in the mining industry. Joined VALE in 2014 in the position of General Manager Resource Development & Long Term Planning. currently holds the position of Chief Technical Officer.",
-      "bio_short_id": "Luke Mahony meraih gelar Master of Geomechanics di University of New South Wales Australia. Berpengalaman selama 21 tahun di industri pertambangan. Bergabung di VALE pada 2014 pada posisi General Manager Resource Development & Long Term Planning. Saat ini menduduki posisi sebagai Chief Technical Officer.",
-      "profile": {
-        "period_in_office": {
-          "label_en": "Period in Office",
-          "label_id": "Periode Jabatan",
-          "value_en": "April 2024 - April 2027",
-          "value_id": "April 2024 - April 2027"
-        },
-        "age": {
-          "label_en": "Age",
-          "label_id": "Usia",
-          "value_en": "",
-          "value_id": "-"
-        },
-        "nationality": {
-          "label_en": "Nationality",
-          "label_id": "Kewarganegaraan",
-          "value_en": "Australian",
-          "value_id": "Australian"
-        },
-        "domicile": {
-          "label_en": "Domicile",
-          "label_id": "Domisili",
-          "value_en": "Jakarta",
-          "value_id": "Jakarta"
-        },
-        "legal_basis_appointment": {
-          "label_en": "Legal Basis Appointment",
-          "label_id": "Dasar Hukum Pengangkatan",
-          "value_en": "Appointed as Director of the Company based on the Deed of Decision of the Annual GMS on April 19 2024.",
-          "value_id": "Diangkat sebagai Direktur Perseroan berdasarkan Akta Keputusan RUPS Tahunan pada 19 April 2024."
-        },
-        "education_history": {
-          "label_en": "Education History",
-          "label_id": "Riwayat Pendidikan",
-          "value_en": "Bachelor of Mining Engineering, UNSW Australia, 2002, Master of Commerce 0 Finance, UNSW Australia, 2004, Master of Mining Engineering, UNSW Australia, 2006, Master of Geomechanics, UNSW Australia, 2009",
-          "value_id": "Bachelor of Mining Engineering, UNSW Australia, 2002, Master of Commerce 0 Finance, UNSW Australia, 2004, Master of Mining Engineering, UNSW Australia, 2006, Master of Geomechanics, UNSW Australia, 2009"
-        },
-        "concurrent_position": {
-          "label_en": "Concurrent Position",
-          "label_id": "Rangkap Jabatan",
-          "value_en": "Up to the end of reporting period, had no concurrent positions in the<br> Company/other business entities or institutions.",
-          "value_id": "Sampai dengan akhir 2021, tidak memiliki rangkap jabatan pada Perseroan/badan usaha maupun Lembaga lain."
-        },
-        "work_experience": {
-          "label_en": "Work Experience",
-          "label_id": "Pengalaman Kerja",
-          "value_en": "Global Head of Technology &amp; Innovation, 2021-2022, Global Head of Geology, Mine Engineering, Geotechnical, Tailings Dams and Technology, 2019- 2021, Technical Executive – Global Coal Business, 2017-2019, General Manager Resource Development &amp; Long Term Planning, 2014-2017 BHP Biliton, Manager Production Prestrip, 2014, Manager Production Projects, 2012-2014, Manager Reporting, 2011-2012, Principal Business Analyst, 2010-2011, Superintendent Prestrip, 2008-2010, Longwall Projects Coordinator, 2007-2008, Geotechnical/Mining Engineer, 2005-2007 Xstrata Coal, Business Development Analyst/Mining Engineer, 2004-2005 Baulderstone Hornibrook, Shift Engineer, 2003-2004",
-          "value_id": "Global Head of Technology &amp; Innovation, 2021-2022, Global Head of Geology, Mine Engineering, Geotechnical, Tailings Dams and Technology, 2019- 2021, Technical Executive – Global Coal Business, 2017-2019, General Manager Resource Development &amp; Long Term Planning, 2014-2017 BHP Biliton, Manager Production Prestrip, 2014, Manager Production Projects, 2012-2014, Manager Reporting, 2011-2012, Principal Business Analyst, 2010-2011, Superintendent Prestrip, 2008-2010, Longwall Projects Coordinator, 2007-2008, Geotechnical/Mining Engineer, 2005-2007 Xstrata Coal, Business Development Analyst/Mining Engineer, 2004-2005 Baulderstone Hornibrook, Shift Engineer, 2003-2004"
-        },
-        "affiliate_relationship": {
-          "label_en": "Affiliate Relationship",
-          "label_id": "Hubungan Afiliasi",
-          "value_en": "Has no affiliate relationship with Shareholder, Board of Directors and other<br> members of Board of Commissioners.",
-          "value_id": "Tidak memiliki hubungan afiliasi dengan Pemegang Saham, Direksi dan anggota Dewan Komisaris lainnya."
-        }
-      },
-      "update_note_en": "Update: July, 2025",
-      "update_note_id": "Update: Juli, 2025"
     },
     {
       "id": "slamet-sugiharto",
