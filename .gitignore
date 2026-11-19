@@ -54,8 +54,11 @@ docs/Laporan*.html
 docs/Tanggapan*.html
 docs/crawl-prep/
 docs/latest-templates/
-# generated form output (rebuilt by make-vacancy-manager.py, like site/)
+# generated form output (rebuilt by make-*.py from seeds, like site/)
 /vacancy-manager.html
+/directors-manager.html
+/commissioners-manager.html
+/journalist-writing-photo-competition-editor*.html
 
 # secrets — never commit certificates / private keys
 *.pfx
