@@ -24,8 +24,8 @@
       "ns": "tafg",
       "name": "Bernardus Irmanto",
       "photo": "/documents/44618/9150154/CEO_Bernardus+Irmanto.png",
-      "role_en": "President Director",
-      "role_id": "Presiden Direktur",
+      "role_en": "President Director and Chief Executive Officer",
+      "role_id": "Presiden Direktur dan Chief Executive Officer",
       "bio_short_en": "The third Extraordinary General Meeting of Shareholders (“EGMS”) of PT Vale Indonesia Tbk (PT Vale) has officially appointed Mr. Bernardus Irmanto as President Director and Chief Executive Officer, with a term of office extending until the 2027 Annual General Meeting of Shareholders. Bernardus Irmanto has been involved in the mining industry for more than 20 years, starting in the field of information technology (IT). Bernardus Irmanto earned a bachelor's degree in mathematics and computer science from Gadjah Mada University in Yogyakarta in 1997 and a master's degree in computer science and engineering from the University of New South Wales in Sydney, Australia, in 2002. In addition, in 2016, Bernardus Irmanto completed the global executive MBA program from the University of California Los Angeles (UCLA)-National University of Singapore (NUS) Anderson School of Management.",
       "bio_short_id": "Rapat Umum Pemegang Saham Luar Biasa Ketiga PT Vale Indonesia Tbk (PT Vale) telah menetapkan Bernardus Irmanto, sebagai Presiden Direktur dan CEO PT Vale, efektif mulai 28 Juli 2025 sampai Rapat Umum Pemegang Saham Tahunan (RUPST) 2027. Bernardus Irmanto telah terlibat dalam industri pertambangan selama lebih dari 20 tahun, diawali di bidang teknologi informasi (TI). Bernardus Irmanto meraih gelar sarjana dalam bidang Matematika dan Ilmu Komputer dari Universitas Gadjah Mada di Yogyakarta pada tahun 1997, dan gelar Magister dalam bidang Ilmu dan Teknik Komputer dari University of New South Wales di Sydney, Australia, pada tahun 2002. Selain itu, pada tahun 2016, Bernardus Irmanto menyelesaikan program global executive MBA dari University of California Los Angeles (UCLA) – Anderson School of Management National University of Singapore (NUS).",
       "profile": {
@@ -92,8 +92,8 @@
       "ns": "hrvy",
       "name": "Abu Ashar",
       "photo": "/documents/44618/9150154/COIO_Abu+Ashar.png",
-      "role_en": "Vice President Director",
-      "role_id": "Wakil Presiden Direktur",
+      "role_en": "Vice President Director and Chief Operation and Infrastructure Officer",
+      "role_id": "Wakil Presiden Direktur dan Chief Operation and Infrastructure Officer",
       "bio_short_en": "Abu Ashar earned a Masters in Management, Economics, and Business at Hasanuddin University, Makassar. Abu has more than 30 years of experience in the mining industry. He appointed as Deputy President and Director of PT Vale Indonesia Tbk at the General Meeting of Shareholders on June 10, 2024.",
       "bio_short_id": "Abu Ashar meraih gelar Magister Manajemen, Ekonomi dan Bisnis di Universitas Hasanuddin, Makassar. Abu memiliki pengalaman selama lebih dari 30 tahun di industri pertambangan. Diangkat menjadi Wakil Presiden Direktur PT Vale Indonesia Tbk pada Rapat Umum Pemegang Saham, 10 Juni 2024.",
       "profile": {
@@ -153,16 +153,15 @@
         }
       },
       "update_note_en": "",
-      "update_note_id": "",
-      "role_modal_en": "Director"
+      "update_note_id": ""
     },
     {
       "id": "heriyanto-agung-putra",
       "ns": "jqtm",
       "name": "Heriyanto Agung Putra",
       "photo": "/documents/44618/9150154/CHCO_Heriyanto+AP.png",
-      "role_en": "Director",
-      "role_id": "Direktur",
+      "role_en": "Director and Chief Human Capital Officer",
+      "role_id": "Direktur dan Chief Human Capital Officer",
       "bio_short_en": "Heriyanto Agung Putra obtained a Master’s degree in Business Strategy and Policy from the University of Indonesia. He has extensive experience in Human Resources, particularly in the aviation and financial industries. Currently Heriyanto serves as Director and Chief Human Capital Officer.",
       "bio_short_id": "Heriyanto Agung Putra meraih gelar Magister di bidang Strategi dan Kebijakan Bisnis dari Universitas Indonesia. Heriyanto Agung Putra memiliki pengalaman luas dalam bidang Sumber Daya Manusia, terutama di industri penerbangan dan finansial. Saat ini ia menjabat sebagai Direktur dan Chief Human Capital Officer.",
       "profile": {
@@ -229,8 +228,8 @@
       "ns": "hiol",
       "name": "Rizky Andhika Putra",
       "photo": "/documents/44618/9150154/CFO_Rizky+Andhika.png",
-      "role_en": "Director",
-      "role_id": "Direktur",
+      "role_en": "Director and Chief Financial Officer",
+      "role_id": "Direktur dan Chief Financial Officer",
       "bio_short_en": "Rizky Andhika Putra previously served as Executive Staff of Vice Minister Office, Ministry of State Owned Enterprise. Rizky has 10 years of experience in the financial sector. Most recently, he held the position of Vice President - Department Head Wholesale Special Asset Management of Bank Rakyat Indonesia (BRI) in 2021-2023. Currently Rizky serves as Director and Chief Financial Officer.",
       "bio_short_id": "Rizky Andhika Putra sebelumnya menjabat Executive Staff of Vice Minister Office, Ministry of State Owned Enterprise. Rizky memiliki pengalaman selama 10 tahun di bidang finansial. Terakhir, menduduki jabatan sebagai Vice President - Department Head Wholesale Special Asset Management of Bank Rakyat Indonesia (BRI) pada 2021-2023. Saat ini, Rizky menjabat Direktur dan Chief Financial Officer.",
       "profile": {
@@ -297,8 +296,8 @@
       "ns": "vgbg",
       "name": "Muhammad Asril",
       "photo": "/documents/44618/9150154/CPO_M+Asril.png",
-      "role_en": "Director",
-      "role_id": "Direktur",
+      "role_en": "Director and Chief Project Officer",
+      "role_id": "Direktur dan Chief Project Officer",
       "bio_short_en": "Muhammad Asril completed his studies at Hasanuddin University, Makassar. Has 18 years of work experience at PT Vale Indonesia Tbk. He started his career as an Electrical & Instrumentation Engineer Supervisor and currently serves as Deputy Head of Mine. Currently Asril serves as Director and Chief Project Officer.",
       "bio_short_id": "Muhammad Asril menyelesaikan studi di Universitas Hasanuddin, Makassar. Memiliki pengalaman kerja selama 18 tahun di PT Vale Indonesia Tbk. Dengan memulai perjalanan karier sebagai Electrical & Instrumentation Engineer Supervisor dan terakhir menjabat sebagai Deputy Head of Mine. Saat ini Asril menjabat Direktur dan Chief Project Officer.",
       "profile": {
@@ -365,8 +364,8 @@
       "ns": "bgpw",
       "name": "Slamet Sugiharto",
       "photo": "/documents/44618/9150154/CCSTO_Slamet+Sugiharto.png",
-      "role_en": "Director",
-      "role_id": "Direktur",
+      "role_en": "Director and Chief Strategy and Technical Officer",
+      "role_id": "Direktur dan Chief Strategy and Technical Officer",
       "bio_short_en": "Slamet Sugiharto holds a Master’s degree in Economic Geology from Institut Teknologi Bandung. With a career spanning over 30 years in the mining industry, he began as a Junior Geologist in 1994 and has since held various senior leadership roles. His extensive experience includes strategic positions at PT Timah Indonesia and PT Mineral Industri Indonesia (Persero), where he served as Senior Vice President and Division Head of Strategic Reserves Development in 2025. Currenly Slamet serves as Director and Chief Strategy and Technical Officer.",
       "bio_short_id": "Slamet Sugiharto meraih gelar Magister Geologi Ekonomi dari Institut Teknologi Bandung. Memiliki pengalaman lebih dari 30 tahun di industri pertambangan, beliau memulai kariernya sebagai Junior Geologist pada tahun 1994. Sepanjang perjalanan kariernya, Slamet telah menduduki berbagai posisi strategis, termasuk di PT Timah Indonesia dan PT Mineral Industri Indonesia (Persero), di mana beliau menjabat sebagai Senior Vice President dan Kepala Divisi Pengembangan Cadangan Strategis pada tahun 2025. Saat ini Slamet menjabat Direktur dan Chief Strategy and Technical Officer.",
       "profile": {
