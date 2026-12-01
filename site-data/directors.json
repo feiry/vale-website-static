@@ -236,8 +236,8 @@
         "period_in_office": {
           "label_en": "Period in Office",
           "label_id": "Periode Jabatan",
-          "value_en": "December 2026 - Present",
-          "value_id": "Desember 2026 - Sekarang"
+          "value_en": "December 2026 - 2028",
+          "value_id": "Desember 2026 - 2028"
         },
         "age": {
           "label_en": "Age",
