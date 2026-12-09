@@ -13,6 +13,14 @@ editable count + type sequence (and, when possible, the whole-file sha) match th
 content file's fingerprint. If the source drifted since extraction, it ABORTS —
 position-index injection is only safe when the editable skeleton is unchanged.
 
+Removal (visual-editor JSON only): `"remove": [k, ...]` deletes removable block k
+(an FAQ/accordion item + one adjacent spacer, see pagecontent_common.scan_removables).
+Guarded by the editor's `removables_sha`; edits to editables inside a removed block
+are dropped.
+
+Banner twins: replacing a hero `img-desktop` image also replaces its `img-mobile` twin
+(and vice versa) unless the twin got its own new file.
+
 Image replacement: for `image[i].new: somefile.jpg`, the new src is set to
 /documents/44618/<new-page-slug>/somefile.jpg and the on-disk copy target is printed
 for the operator to place (same "print, don't auto-copy" contract as intake-to-news).
@@ -26,6 +34,7 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, SCRIPT_DIR)
 from pagecontent_common import (  # noqa: E402
     scan_editables, type_sequence_sha, file_sha, PageStructureError,
+    image_twins, scan_removables, removables_sha,
 )
 
 _VAL_OPEN = "«VAL»"
@@ -106,7 +115,9 @@ def parse_editor_json(text):
         "editable_count": str(meta.get("count", -1)),
         "type_sequence_sha": meta.get("type_sequence_sha", ""),
         "source_page_sha": meta.get("source_page_sha", ""),
+        "removables_sha": meta.get("removables_sha", ""),
     }
+    header["remove"] = [int(k) for k in data.get("remove", [])]
     values = {}
     for k, v in data.get("values", {}).items():
         idx = int(k)
@@ -154,6 +165,32 @@ def inject(content_path, source_path, out_path, image_folder=None, is_json=False
         print("  note: source page bytes differ from extraction time, but the editable "
               "skeleton matches — proceeding.", file=sys.stderr)
 
+    # ---- removals -----------------------------------------------------------
+    remove = sorted(set(header.get("remove") or []))
+    removed_editables = set()
+    removals = []
+    if remove:
+        removables = scan_removables(html, editables)
+        if not header.get("removables_sha"):
+            raise InjectError(
+                "this content file asks to remove items but has no removables fingerprint "
+                "(made by an older editor). Regenerate the editor and redo the removal.")
+        if header["removables_sha"] != removables_sha(removables):
+            raise InjectError(
+                "removable-block mismatch: the page's FAQ/accordion items changed since the "
+                "editor was made. Regenerate the editor.")
+        bad = [k for k in remove if not 0 <= k < len(removables)]
+        if bad:
+            raise InjectError(f"remove index out of range: {bad} (page has {len(removables)} removable items)")
+        for k in remove:
+            removals.append(removables[k]["span"])
+            removed_editables.update(removables[k]["editables"])
+
+    # ---- banner twins: one replaced hero image replaces its twin too ---------
+    for i, j in image_twins(html, editables).items():
+        if values.get(i, {}).get("new") and not values.get(j, {}).get("new"):
+            values.setdefault(j, {})["new"] = values[i]["new"]
+
     # slug for image destinations (from the OUTPUT filename)
     slug = os.path.splitext(os.path.basename(out_path))[0]
     image_registry = {}  # attached filename -> on-disk dest
@@ -162,7 +199,7 @@ def inject(content_path, source_path, out_path, image_folder=None, is_json=False
     edits = []  # (start, end, replacement)
     for idx, e in enumerate(editables):
         v = values.get(idx)
-        if not v:
+        if not v or idx in removed_editables:
             continue
         etype = e["type"]
         if etype == "image":
@@ -187,6 +224,15 @@ def inject(content_path, source_path, out_path, image_folder=None, is_json=False
             if "inner" in v and e["inner"]:
                 edits.append((e["inner"][0], e["inner"][1], v["inner"]))
 
+    # merge overlapping removal spans (removing the last item AND the one before it
+    # would otherwise delete their shared spacer twice)
+    merged = []
+    for rs, re_ in sorted(removals):
+        if merged and rs < merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], re_)
+        else:
+            merged.append([rs, re_])
+    edits.extend((rs, re_, "") for rs, re_ in merged)
     edits.sort(key=lambda x: x[0], reverse=True)
     for s, en, rep in edits:
         html = html[:s] + rep + html[en:]

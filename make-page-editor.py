@@ -26,6 +26,7 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, SCRIPT_DIR)
 from pagecontent_common import (  # noqa: E402
     scan_editables, type_sequence_sha, file_sha, find_main_content, PageStructureError,
+    image_twins, scan_removables, removables_sha,
 )
 
 LIVE = "https://www.valeindonesia.com"
@@ -87,6 +88,12 @@ EDITOR_JS_TEMPLATE = r"""
   overflow:visible !important; padding-top:.5rem !important; padding-bottom:.5rem !important; }
 .vale-fragmento-expansivel .accordion .accordion-content > .conteudo-montado{
   display:block !important; }
+/* Hero banner: the breadcrumb/title layer and a shadow gradient sit ON TOP of the banner
+   <img>, so a click on the banner hits the overlay and the file picker never opens. Let
+   clicks fall through everything in the hero except the editable elements themselves. */
+.lfr-layout-structure-item-header-interno *{ pointer-events:none !important; }
+.lfr-layout-structure-item-header-interno [data-gdi-edit],
+.lfr-layout-structure-item-header-interno .gdi-link-badge{ pointer-events:auto !important; }
 #gdi-bar{position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#00533f;color:#fff;
   font-family:Calibri,Arial,sans-serif;padding:10px 16px;display:flex;align-items:center;gap:14px;
   box-shadow:0 2px 8px rgba(0,0,0,.3)}
@@ -105,6 +112,14 @@ body{padding-top:52px !important}
   color:#fff;border:1px solid #F2A900;border-radius:4px;font-family:Calibri,Arial,sans-serif;
   font-size:11px;line-height:1;padding:3px 6px;cursor:pointer;white-space:nowrap;opacity:.95}
 .gdi-link-badge:hover{background:#F2A900;color:#111}
+[data-gdi-removable]{position:relative}
+.gdi-rm{position:absolute;top:-12px;right:8px;z-index:2147483645;background:#fff;color:#b00020;
+  border:1px solid #b00020;border-radius:4px;font-family:Calibri,Arial,sans-serif;font-size:12px;
+  font-weight:bold;padding:4px 8px;cursor:pointer}
+.gdi-rm:hover{background:#b00020;color:#fff}
+[data-gdi-removed]>*:not(.gdi-rm){opacity:.25;text-decoration:line-through}
+[data-gdi-removed]{outline:2px solid #b00020 !important;outline-offset:2px}
+[data-gdi-removed] .gdi-rm{background:#b00020;color:#fff}
 #gdi-note{position:fixed;bottom:14px;left:14px;z-index:2147483647;background:#111;color:#fff;
   font-family:Calibri;font-size:13px;padding:8px 12px;border-radius:6px;opacity:.9;max-width:360px}
 </style>
@@ -117,6 +132,7 @@ body{padding-top:52px !important}
 </div>
 <div id="gdi-note">Click any highlighted text to edit it. Click a highlighted image to replace it.
 Click a <b>🔗 link</b> badge to change where a link goes.
+Click <b>✕ Remove</b> on a question/section to delete it from the page (click again to restore).
 When done, click <b>Save changes</b> and send the downloaded file back to GDI.<br>
 <span style="opacity:.75">Tip: if the file picker is stuck on “Loading…”, click a different folder
 (e.g. Downloads) in its sidebar, or cancel and click the image again — that’s a macOS
@@ -124,6 +140,7 @@ quirk, not the editor.</span></div>
 <script>
 const GDI_META = __META__;              // {page, lang, count, type_sequence_sha, source_page_sha}
 const GDI_TYPES = __TYPES__;            // ordered list of editable types
+const GDI_TWINS = __TWINS__;            // image index -> twin index (desktop/mobile banner)
 const gdiOrig = {};                     // index -> original serialized value
 const gdiImgFiles = {};                 // index -> chosen filename (for images)
 
@@ -158,6 +175,18 @@ function gdiInit(){
       el.addEventListener('input', ()=>{ el.setAttribute('data-gdi-changed','1'); gdiCount(); });
     }
   });
+  document.querySelectorAll('[data-gdi-removable]').forEach(blk=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='gdi-rm'; b.textContent='✕ Remove';
+    b.title='Remove this item from the page';
+    b.addEventListener('click', (ev)=>{ ev.preventDefault(); ev.stopPropagation(); gdiToggleRemove(blk,b); });
+    blk.insertBefore(b, blk.firstChild);
+  });
+  gdiCount();
+}
+function gdiToggleRemove(blk,b){
+  if(blk.hasAttribute('data-gdi-removed')){ blk.removeAttribute('data-gdi-removed'); b.textContent='✕ Remove'; }
+  else { blk.setAttribute('data-gdi-removed','1'); b.textContent='↺ Restore'; }
   gdiCount();
 }
 function gdiPickImage(el,i){
@@ -170,9 +199,12 @@ function gdiPickImage(el,i){
       alert('Please choose an image file (.jpg, .png, .webp, .gif, or .svg).\nYou chose: '+f.name);
       return;
     }
-    gdiImgFiles[i]=f.name;
-    const rd=new FileReader(); rd.onload=()=>{ el.src=rd.result; }; rd.readAsDataURL(f);
-    el.setAttribute('data-gdi-changed','1'); gdiCount();
+    // A hero banner has a desktop AND a mobile copy; only one is visible, so set both.
+    const tw = (i in GDI_TWINS) ? document.querySelector('[data-gdi-index="'+GDI_TWINS[i]+'"]') : null;
+    const targets = tw ? [[el,i],[tw,GDI_TWINS[i]]] : [[el,i]];
+    const rd=new FileReader(); rd.onload=()=>{ targets.forEach(([t])=>{ t.src=rd.result; }); }; rd.readAsDataURL(f);
+    targets.forEach(([t,k])=>{ gdiImgFiles[k]=f.name; t.setAttribute('data-gdi-changed','1'); });
+    gdiCount();
   };
   inp.click();
 }
@@ -195,7 +227,8 @@ function gdiEditLink(el,i){
   el.setAttribute('data-gdi-changed','1'); gdiCount();
 }
 function gdiCount(){
-  const n=document.querySelectorAll('[data-gdi-changed]').length;
+  const n=document.querySelectorAll('[data-gdi-changed]').length
+        +document.querySelectorAll('[data-gdi-removed]').length;
   document.getElementById('gdi-count').textContent = n? (n+' change'+(n>1?'s':'')) : '';
 }
 function gdiReset(){
@@ -206,6 +239,9 @@ function gdiReset(){
     else if(type==='link'){ el.innerHTML=gdiOrig[i].html; el.setAttribute('href', gdiOrig[i].href); }
     else el.innerHTML=gdiOrig[i];
     el.removeAttribute('data-gdi-changed');
+  });
+  document.querySelectorAll('[data-gdi-removed]').forEach(blk=>{
+    blk.removeAttribute('data-gdi-removed'); blk.querySelector('.gdi-rm').textContent='✕ Remove';
   });
   gdiCount();
 }
@@ -227,6 +263,8 @@ function gdiSave(){
       if(el.hasAttribute('data-gdi-changed')) out.values[i]={type:type, inner:el.innerHTML};
     }
   });
+  out.remove=[...document.querySelectorAll('[data-gdi-removed]')]
+    .map(blk=>+blk.getAttribute('data-gdi-removable'));
   const blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
@@ -234,7 +272,8 @@ function gdiSave(){
   a.click();
   const imgs=Object.values(gdiImgFiles);
   alert('Saved content-'+GDI_META.lang+'.json to your Downloads.\n\n'
-    + (imgs.length? ('Also attach these image files to the folder:\n- '+imgs.join('\n- ')) : 'No image changes.')
+    + ([...new Set(imgs)].length? ('Also attach these image files to the folder:\n- '+[...new Set(imgs)].join('\n- ')) : 'No image changes.')
+    + (out.remove.length? ('\n\nRemoved '+out.remove.length+' item(s).') : '')
     + '\n\nSend the folder back to GDI.');
 }
 document.addEventListener('DOMContentLoaded', gdiInit);
@@ -272,6 +311,12 @@ def build_editor(path, lang):
         ins_at = tag_open + m.end()
         attrs = f' data-gdi-edit data-gdi-index="{i}" data-gdi-type="{e["type"]}"'
         edits.append((ins_at, attrs))
+    # Tag each removable block (FAQ item) so the editor can offer "✕ Remove".
+    removables = scan_removables(html, editables)
+    for k, r in enumerate(removables):
+        bstart = r["block"][0]
+        edits.append((bstart + len("<div"), f' data-gdi-removable="{k}"'))
+    twins = image_twins(html, editables)
     edits.sort(key=lambda x: x[0], reverse=True)
     for pos, attrs in edits:
         html = html[:pos] + attrs + html[pos:]
@@ -288,13 +333,15 @@ def build_editor(path, lang):
         "lang": lang,
         "count": len(editables),
         "type_sequence_sha": type_sequence_sha(editables),
+        "removables_sha": removables_sha(removables),
         "source_page_sha": file_sha(open(path, encoding="utf-8").read()),
     }
     js = (EDITOR_JS_TEMPLATE
           .replace("__PAGE__", meta["page"])
           .replace("__LANG__", lang)
           .replace("__META__", json.dumps(meta))
-          .replace("__TYPES__", json.dumps([e["type"] for e in editables])))
+          .replace("__TYPES__", json.dumps([e["type"] for e in editables]))
+          .replace("__TWINS__", json.dumps({str(i): j for i, j in twins.items()})))
     if "</body>" in html:
         html = html.replace("</body>", js + "\n</body>", 1)
     else:

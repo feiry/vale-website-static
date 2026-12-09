@@ -186,3 +186,96 @@ def type_sequence_sha(editables):
 
 def file_sha(html):
     return hashlib.sha256(html.encode("utf-8")).hexdigest()[:16]
+
+
+# ---- banner twins -------------------------------------------------------------
+# Hero banners ship as TWO editable <img>s with the same picture: `img-desktop`
+# (d-none d-md-block) and `img-mobile` (d-md-none). The editor only shows one at a
+# time, so replacing "the banner" must replace both or phones keep the old one.
+_TWIN_IDS = ("img-desktop", "img-mobile")
+
+
+def image_twins(html, editables):
+    """Return {index: twin_index} for desktop/mobile hero image pairs (both directions).
+    A pair = an `img-desktop` image immediately followed (next editable) by an
+    `img-mobile` image."""
+    twins = {}
+    for i in range(len(editables) - 1):
+        a, b = editables[i], editables[i + 1]
+        if (a["type"] == "image" and b["type"] == "image"
+                and a["hint"] == _TWIN_IDS[0] and b["hint"] == _TWIN_IDS[1]):
+            twins[i], twins[i + 1] = i + 1, i
+    return twins
+
+
+# ---- removable blocks (FAQ / accordion items) ----------------------------------
+# Each FAQ row is one `lfr-layout-structure-item-expansivel` wrapper, usually followed
+# by a `basic-component-spacer` sibling. Removing a row deletes the wrapper plus ONE
+# adjacent spacer (the following one, else the preceding one) so no double gap remains.
+_EXPANSIVEL_RE = re.compile(r'<div class="lfr-layout-structure-item-expansivel\b[^>]*>')
+_SPACER_RE = re.compile(r'\s*<div class="lfr-layout-structure-item-basic-component-spacer\b[^>]*>')
+_SCRIPT_BODY_RE = re.compile(r'(<script\b[^>]*>)(.*?)(</script\s*>)', re.DOTALL | re.IGNORECASE)
+
+
+def _mask_scripts(html):
+    """Blank script bodies (same length) so `<div` strings inside JS can't skew
+    div-depth matching. Offsets stay valid against the original html."""
+    return _SCRIPT_BODY_RE.sub(lambda m: m.group(1) + " " * len(m.group(2)) + m.group(3), html)
+
+
+def _div_end(masked, open_end):
+    """Offset just past the `</div>` closing the div whose opening tag ended at open_end."""
+    close_start = _match_close(masked, "div", open_end)
+    return masked.index(">", close_start) + 1
+
+
+def scan_removables(html, editables=None):
+    """Return an ordered list of removable blocks within main-content:
+      { "span": (s, e),        # bytes to delete (block + one adjacent spacer)
+        "block": (s, e),       # the item wrapper alone
+        "editables": [i, ...], # indexes of editables inside the block
+        "hint": <question/title text> }
+    """
+    if editables is None:
+        editables = scan_editables(html)
+    cstart, cend = find_main_content(html)
+    masked = _mask_scripts(html)
+    out = []
+    for m in _EXPANSIVEL_RE.finditer(masked, cstart, cend):
+        bstart, bend = m.start(), _div_end(masked, m.end())
+        span = None
+        nxt = _SPACER_RE.match(masked, bend)
+        if nxt:
+            span = (bstart, _div_end(masked, nxt.end()))
+        else:
+            # trailing item: take the spacer that ends right before it, if any
+            last = None
+            for last in _SPACER_RE.finditer(masked, cstart, bstart):
+                pass  # keep the closest one before the block
+            if last is not None:
+                sp_start = last.start() + len(last.group(0)) - len(last.group(0).lstrip())
+                sp_end = _div_end(masked, last.end())
+                if masked[sp_end:bstart].strip() == "":
+                    span = (sp_start, bend)
+        inside = [i for i, e in enumerate(editables)
+                  if bstart < _editable_pos(e) < bend]
+        hint = ""
+        for i in inside:
+            e = editables[i]
+            if e["inner"] and e["hint"] == "titulo":
+                hint = re.sub(r"<[^>]+>", "", html[e["inner"][0]:e["inner"][1]]).strip()
+                break
+        out.append({"span": span or (bstart, bend), "block": (bstart, bend),
+                    "editables": inside, "hint": hint})
+    return out
+
+
+def _editable_pos(e):
+    span = e["inner"] or e["src"] or e["href"]
+    return span[0] if span else -1
+
+
+def removables_sha(removables):
+    """Fingerprint of the removable skeleton: which editables each block owns."""
+    sig = ";".join(",".join(map(str, r["editables"])) for r in removables)
+    return hashlib.sha256(sig.encode("utf-8")).hexdigest()[:16]
